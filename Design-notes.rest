@@ -1,0 +1,143 @@
+Binding events to DOM
+=====================
+
+Backbone
+--------
+
+in template::
+
+  <a class="js-fancy-link">Click me</a>
+
+
+in JS code::
+
+  ui: { link: '.js-fancy-link' },
+  events: {
+    'click @ui.link': linkClicked
+  },
+  linkClicked () {
+    // do stuff
+  }
+
+
+React
+-----
+
+in JS code::
+
+  render () {
+    return <a onclick={this.linkClicked}>Click me</a>
+  },
+  linkClicked () {
+    // do stuff
+  }
+
+Vue
+---
+
+in template::
+
+  <a @click="linkClicked">Click me</a>
+
+in JS code::
+
+  methods: {
+    linkClicked () {
+      // do stuff
+    }
+  }
+
+Cowlick
+-------
+
+<a {% on click=linkClicked, keyup=bar %}>Click me</a>
+
+
+Binding templates to React components
+=====================================
+
+const Schedule = React.createClass({
+    // This should load via precompiled webpack module,
+	render: new Template('schedule.cow')
+});
+
+
+Referencing other components
+============================
+
+It's important to break the rendered markup into separate components/views
+so that we don't have to re-render everything whenever one thing changes.
+
+Backbone
+--------
+
+In backbone this is done by adding sub-views to regions,
+and binding each view to the events that require it to re-render.
+
+in template::
+
+  <div data-region="sidebar"></div>
+
+in JS::
+
+  regions: {
+    sidebar: '[data-region="sidebar"]'
+  },
+  initialize () {
+    this.showChildView(
+      'sidebar',
+      new SidebarView({ foo: bar })
+    )
+  }
+
+React
+-----
+
+In React this is done by returning child elements in the render method.
+Each component receives updated props and can decide whether to re-render.
+
+in JS::
+
+  render () {
+    return (
+      <div>
+        <Sidebar foo="bar" />
+        <Main />
+      </div>
+    );
+  }
+
+  var Sidebar = React.createClass({
+    render () {
+      return <div class="sidebar"></div>
+    }
+  })
+
+(Vue is similar.)
+
+Cowlick
+-------
+
+Just calling macros isn't good enough,
+because it doesn't define boundaries between components.
+But maybe we can make it do that?
+
+in template (layout.cow)::
+
+	{% if foo %}
+		{{ view Sidebar() }}
+	{% else %}
+		{{ view Other() }}
+	{% endif %}
+
+in JS::
+
+	Sidebar = React.createClass({
+		render () {
+			if (foo) {
+				return new Template('sidebar.cow');
+			} else {
+				return new Template('other.cow');
+			}
+		}
+	});
